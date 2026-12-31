@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>لسان الذكي — المترجم وتعلم اللغات</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --card-2: #1b2742;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --accent: #6366f1;
+    --success: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body { padding-bottom: 84px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 17, 32, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: #fff;
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+  }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand p { margin: 0; font-size: 11px; color: var(--muted); }
+  .streak-pill {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+    padding: 6px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+  }
+
+  .container { padding: 14px; max-width: 680px; margin: 0 auto; }
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    margin: 0 0 10px 0; font-size: 14px; font-weight: 700;
+    color: var(--primary); display: flex; align-items: center; gap: 6px;
+  }
+
+  .lang-bar {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;
+    margin-bottom: 12px;
+  }
+  select, input[type="text"], input[type="password"], textarea {
+    width: 100%; background: var(--card-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 11px 12px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+  textarea { resize: none; min-height: 110px; line-height: 1.6; font-size: 16px; }
+
+  .btn-swap {
+    width: 42px; height: 42px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--primary); font-size: 18px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .chip {
+    flex: 0 0 auto; padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card-2);
+    color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active {
+    background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+    color: #fff; border-color: transparent;
+  }
+
+  .btn {
+    width: 100%; padding: 12px 14px; border-radius: 14px; border: none;
+    font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary { background: linear-gradient(135deg, #0ea5e9, #4f46e5); color: #fff; }
+  .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .icon-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .mini-btn {
+    padding: 8px 11px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .mini-btn:active, .btn:active { transform: scale(0.98); }
+
+  .result-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 16px; padding: 14px; margin-top: 12px;
+  }
+  .result-text { font-size: 18px; line-height: 1.7; font-weight: 600; white-space: pre-wrap; }
+  .result-meta { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .conv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .conv-btn {
+    padding: 14px 10px; border-radius: 16px; border: 1px solid var(--border);
+    background: var(--card-2); color: var(--text); font-weight: 700; font-size: 13px;
+    cursor: pointer; text-align: center;
+  }
+
+  .img-drop {
+    border: 2px dashed rgba(56, 189, 248, 0.4);
+    border-radius: 18px; padding: 24px 14px; text-align: center;
+    background: rgba(14, 165, 233, 0.06); cursor: pointer;
+  }
+  .img-preview {
+    width: 100%; max-height: 290px; object-fit: contain;
+    border-radius: 14px; margin-top: 10px; background: #060a14; display: none;
+  }
+
+  .word-chip {
+    display: inline-block; padding: 5px 10px; margin: 3px;
+    border-radius: 10px; font-size: 14px; font-weight: 700;
+  }
+  .w-ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+  .w-miss { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+  .w-warn { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+
+  .score-ring {
+    font-size: 32px; font-weight: 900; color: var(--primary);
+    text-align: center; margin: 6px 0;
+  }
+
+  .phrase-item {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; margin-bottom: 8px; cursor: pointer;
+  }
+  .phrase-item:active { border-color: var(--primary); }
+  .phrase-target { font-size: 15px; font-weight: 700; direction: ltr; text-align: left; }
+  .phrase-ar { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .flashcard {
+    background: linear-gradient(145deg, #16233d, #1f2b52);
+    border: 1px solid rgba(99, 102, 241, 0.4);
+    border-radius: 22px; padding: 30px 18px; text-align: center;
+    min-height: 185px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+  }
+  .fc-main { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .fc-sub { font-size: 14px; color: var(--muted); }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-box {
+    background: var(--card-2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 6px; text-align: center;
+  }
+  .stat-val { font-size: 20px; font-weight: 900; color: var(--primary); }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+
+  .quiz-opt {
+    width: 100%; padding: 12px; margin-bottom: 8px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--card-2);
+    color: var(--text); font-size: 14px; font-weight: 600; text-align: center; cursor: pointer;
+  }
+  .quiz-opt.correct { background: rgba(34, 197, 94, 0.25); border-color: var(--success); }
+  .quiz-opt.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); }
+
+  .notice {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 14px; padding: 10px 12px; font-size: 12px;
+    color: #fde68a; line-height: 1.6; margin-bottom: 10px;
+  }
+  .badge-ai {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+  }
+
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(11, 17, 32, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px 10px 4px;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    font-family: inherit; font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; padding: 4px 2px;
+  }
+  .nav-btn .ico { font-size: 20px; line-height: 1; }
+  .nav-btn.active { color: var(--primary); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">ل</div>
+    <div>
+      <h1>لسان الذكي</h1>
+      <p>مترجم · نطق · صور · تعلم لغات</p>
+    </div>
+  </div>
+  <div class="streak-pill" id="headerStats">⚡ 0 XP</div>
+</header>
+
+<main class="container">
+
+  <!-- 1. TRANSLATOR -->
+  <section id="tab-translate" class="tab-panel active">
+    <div class="card">
+      <div class="lang-bar">
+        <select id="srcLang"></select>
+        <button class="btn-swap" id="swapBtn" title="تبديل">⇄</button>
+        <select id="tgtLang"></select>
+      </div>
+
+      <div class="chip-row" id="toneChips">
+        <button class="chip active" data-tone="natural">طبيعي</button>
+        <button class="chip" data-tone="formal">رسمي</button>
+        <button class="chip" data-tone="friendly">ودود</button>
+        <button class="chip" data-tone="teacher">مع شرح القواعد</button>
+      </div>
+
+      <textarea id="srcText" placeholder="اكتب النص أو اضغط الميكروفون للتحدث..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="translateBtn">✨ ترجمة فورية</button>
+        <button class="btn btn-secondary" id="voiceInputBtn">🎤 تحدث الآن</button>
+      </div>
+
+      <div class="result-box" id="transResultWrap" style="display:none;">
+        <div class="result-text" id="transOutput"></div>
+        <div class="result-meta" id="transMeta"></div>
+        <div class="icon-actions">
+          <button class="mini-btn" id="speakOutBtn">🔊 استمع</button>
+          <button class="mini-btn" id="speakSlowBtn">🐢 بطيء</button>
+          <button class="mini-btn" id="copyOutBtn">📋 نسخ</button>
+          <button class="mini-btn" id="shareOutBtn">📤 مشاركة</button>
+          <button class="mini-btn" id="saveFavBtn">⭐ حفظ</button>
+          <button class="mini-btn" id="sendToCoachBtn">🎯 درّبني على نطقها</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">🗣️ وضع المحادثة السريعة</h3>
+      <div class="conv-grid">
+        <button class="conv-btn" id="convSrcBtn">🎤 تحدث بلغة المصدر</button>
+        <button class="conv-btn" id="convTgtBtn">🎤 تحدث بلغة الهدف</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. IMAGE ANALYSIS & TRANSLATION -->
+  <section id="tab-image" class="tab-panel">
+    <div class="card">
+      <h3 class="card-title">📷 ترجمة وتحليل الصور الذكي <span class="badge-ai">AI Vision</span></h3>
+      <div id="imgKeyNotice" class="notice" style="display:none;">
+        لتحليل وترجمة الصور بدقة فائقة، أضف مفتاح <b>Gemini API المجاني</b> مرة واحدة في تبويب <b>الإعدادات</b>.
+      </div>
+
+      <input type="file" id="imageFileInput" accept="image/*" style="display:none;" />
+      <div class="img-drop" id="imgDropArea">
+        <div style="font-size:34px;margin-bottom:6px;">📸</div>
+        <div style="font-weight:700;margin-bottom:4px;">اضغط لالتقاط صورة أو اختيارها من المعرض</div>
+        <div style="font-size:12px;color:var(--muted);">ترجمة لافتات، قوائم طعام، مستندات، أو تعلم أسماء الأشياء</div>
+      </div>
+
+      <img id="imgPreview" class="img-preview" alt="معاينة الصورة" />
+
+      <div class="chip-row" style="margin-top:12px;" id="imgModeChips">
+        <button class="chip active" data-mode="translate">ترجمة النص بالصورة</button>
+        <button class="chip" data-mode="analyze">تحليل بصري + مفردات</button>
+        <button class="chip" data-mode="explain">شرح المستند أو السؤال</button>
+      </div>
+
+      <button class="btn btn-primary" id="analyzeImgBtn">🚀 ابدأ تحليل وترجمة الصورة</button>
+
+      <div class="result-box" id="imgResultWrap" style="display:none;">
+        <div class="result-text" id="imgOutput" style="font-size:15px;"></div>
+        <div class="icon-actions">
+          <button class="mini-btn" id="speakImgBtn">🔊 قراءة النتيجة</button>
+          <button class="mini-btn" id="copyImgBtn">📋 نسخ</button>
+          <button class="mini-btn" id="shareImgBtn">📤 مشاركة</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PRONUNCIATION COACH -->
+  <section id="tab-pronounce" class="tab-panel">
+    <div class="card">
+      <h3 class="card-title">🎙️ مدرب تحسين النطق</h3>
+      <input type="text" id="coachTarget" value="Good morning, how can I help you today?" placeholder="اكتب أو اختر جملة للتدريب" dir="ltr" />
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="coachListenBtn">🔊 اسمع عادي</button>
+        <button class="btn btn-secondary" id="coachSlowBtn">🐢 اسمع ببطء</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-primary" id="coachRecordBtn">🎤 سجّل نطقك وقارنه</button>
+      </div>
+
+      <div class="result-box" id="coachResultWrap" style="display:none;">
+        <div class="score-ring" id="coachScore">0%</div>
+        <div style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:8px;" id="coachTip"></div>
+        <div id="coachWordFeedback" dir="ltr" style="text-align:center;"></div>
+        <div class="result-meta" id="coachHeard"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">📚 جمل يومية جاهزة للتدريب</h3>
+      <div class="chip-row" id="phraseCatChips">
+        <button class="chip active" data-cat="all">الكل</button>
+        <button class="chip" data-cat="daily">يومية</button>
+        <button class="chip" data-cat="travel">سفر</button>
+        <button class="chip" data-cat="work">عمل</button>
+        <button class="chip" data-cat="food">مطعم</button>
+      </div>
+      <div id="phraseList"></div>
+    </div>
+  </section>
+
+  <!-- 4. LANGUAGE LEARNING & SUPER TOOLS -->
+  <section id="tab-learn" class="tab-panel">
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="statXp">0</div><div class="stat-lbl">نقاط XP</div></div>
+      <div class="stat-box"><div class="stat-val" id="statLearned">0</div><div class="stat-lbl">كلمات متقنة</div></div>
+      <div class="stat-box"><div class="stat-val" id="statFavs">0</div><div class="stat-lbl">المحفوظات</div></div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">🃏 بطاقات الحفظ التفاعلية (اضغط للقلب)</h3>
+      <div class="flashcard" id="flashcard">
+        <div class="fc-main" id="fcMain">Welcome</div>
+        <div class="fc-sub" id="fcSub">اضغط لعرض المعنى والنطق</div>
+      </div>
+      <div class="icon-actions" style="justify-content:center;">
+        <button class="mini-btn" id="fcSpeakBtn">🔊 نطق</button>
+        <button class="mini-btn" id="fcNextBtn">⏭️ التالي</button>
+        <button class="mini-btn" id="fcKnowBtn" style="border-color:rgba(34,197,94,0.5);color:#86efac;">✅ حفظتها (+10 XP)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">🧠 اختبار سريع</h3>
+      <div style="font-size:15px;font-weight:700;margin-bottom:10px;text-align:center;" id="quizQ"></div>
+      <div id="quizOpts"></div>
+      <div id="quizFeedback" style="font-size:13px;text-align:center;margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">⭐ قاموسي المحفوظ</h3>
+      <div id="favList"></div>
+    </div>
+  </section>
+
+  <!-- 5. SETTINGS -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <h3 class="card-title">🔑 مفتاح الذكاء الاصطناعي (اختياري)</h3>
+      <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:0;">
+        الترجمة النصية تعمل فوراً بدون مفتاح. إذا أضفت مفتاح Gemini API المجاني من Google AI Studio ستُفتح لك: ترجمة الصور، تحليل الصور، وشرح القواعد بدقة فائقة. المفتاح يُحفظ على هاتفك فقط.
+      </p>
+      <input type="password" id="apiKeyInput" placeholder="ألصق مفتاح Gemini API هنا (AIza...)" dir="ltr" />
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveKeyBtn">💾 حفظ المفتاح</button>
+        <button class="btn btn-danger" id="clearKeyBtn">مسح</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">⚙️ إعدادات النطق</h3>
+      <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px;">
+        سرعة النطق العادي: <b id="rateLbl">0.95x</b>
+      </label>
+      <input type="range" id="rateRange" min="0.5" max="1.4" step="0.05" value="0.95" style="width:100%;" />
+      <div style="margin-top:14px;">
+        <button class="btn btn-danger" id="resetDataBtn">🗑️ تصفير النقاط والمحفوظات</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="translate"><span class="ico">🌐</span>المترجم</button>
+  <button class="nav-btn" data-tab="image"><span class="ico">📷</span>الصور</button>
+  <button class="nav-btn" data-tab="pronounce"><span class="ico">🎙️</span>النطق</button>
+  <button class="nav-btn" data-tab="learn"><span class="ico">🎓</span>التعلم</button>
+  <button class="nav-btn" data-tab="settings"><span class="ico">⚙️</span>الإعدادات</button>
+</nav>
+
+<script>
+const LANGS = [
+  { code: "ar", tts: "ar-SA", name: "العربية" },
+  { code: "en", tts: "en-US", name: "English - الإنجليزية" },
+  { code: "fr", tts: "fr-FR", name: "Français - الفرنسية" },
+  { code: "es", tts: "es-ES", name: "Español - الإسبانية" },
+  { code: "de", tts: "de-DE", name: "Deutsch - الألمانية" },
+  { code: "tr", tts: "tr-TR", name: "Türkçe - التركية" },
+  { code: "it", tts: "it-IT", name: "Italiano - الإيطالية" },
+  { code: "ru", tts: "ru-RU", name: "Русский - الروسية" },
+  { code: "ja", tts: "ja-JP", name: "日本語 - اليابانية" },
+  { code: "ko", tts: "ko-KR", name: "한국어 - الكورية" },
+  { code: "zh-CN", tts: "zh-CN", name: "中文 - الصينية" }
+];
+
+const PHRASES = [
+  { cat: "daily", en: "Good morning, how can I help you today?", ar: "صباح الخير، كيف يمكنني مساعدتك اليوم؟", ph: "جود مورننج، هاو كان آي هلب يو توداي؟" },
+  { cat: "daily", en: "Could you please repeat that more slowly?", ar: "هل يمكنك إعادة ذلك ببطء أكثر من فضلك؟", ph: "كود يو بليز ريبيت ذات مور سلولي؟" },
+  { cat: "travel", en: "Where is the nearest metro station?", ar: "أين أقرب محطة مترو؟", ph: "وير إز ذا نيرست مترو ستيشن؟" },
+  { cat: "travel", en: "I have a hotel reservation under my name.", ar: "لدي حجز فندقي باسمي.", ph: "آي هاف أ هوتيل ريزرفيشن أندر ماي نيم." },
+  { cat: "food", en: "Could we see the menu and some water please?", ar: "ممكن قائمة الطعام وبعض الماء من فضلك؟", ph: "كود وي سي ذا مينيو أند سم ووتر بليز؟" },
+  { cat: "food", en: "That was delicious, thank you very much!", ar: "كان ذلك لذيذاً جداً، شكراً جزيلاً!", ph: "ذات واز ديليشس، ثانك يو فيري ماتش!" },
+  { cat: "work", en: "Let's schedule a quick call for tomorrow.", ar: "لنحدد مكالمة سريعة ليوم غد.", ph: "ليتس سكجول أ كويك كول فور تومورو." },
+  { cat: "work", en: "I will send you the updated report shortly.", ar: "سأرسل لك التقرير المحدث قريباً.", ph: "آي ويل سند يو ذا أبديتد ريبورت شورتلي." }
+];
+
+const FLASHCARDS = [
+  { en: "Resilience", ar: "المرونة والقدرة على التعافي", ex: "Learning a language builds resilience." },
+  { en: "Effortless", ar: "سهل وبلا مجهود", ex: "Practice makes speaking effortless." },
+  { en: "Opportunity", ar: "فرصة", ex: "Every conversation is an opportunity." },
+  { en: "Accurate", ar: "دقيق وصحيح", ex: "Your pronunciation is very accurate." },
+  { en: "Confidence", ar: "الثقة بالنفس", ex: "Speak daily to gain confidence." },
+  { en: "Curiosity", ar: "الفضول وحب الاستطلاع", ex: "Curiosity helps you learn faster." }
+];
+
+let state = {
+  xp: Number(localStorage.getItem("lisan_xp") || 0),
+  learned: JSON.parse(localStorage.getItem("lisan_learned") || "[]"),
+  favs: JSON.parse(localStorage.getItem("lisan_favs") || "[]"),
+  apiKey: localStorage.getItem("lisan_gemini_key") || "",
+  rate: Number(localStorage.getItem("lisan_rate") || 0.95),
+  tone: "natural",
+  imgMode: "translate",
+  imgBase64: "",
+  imgMime: "image/jpeg",
+  fcIdx: 0,
+  fcFlipped: false,
+  lastConvMode: "src",
+  lastTrans: { src: "", out: "", tgtLang: "en" }
+};
+
+function saveState() {
+  localStorage.setItem("lisan_xp", String(state.xp));
+  localStorage.setItem("lisan_learned", JSON.stringify(state.learned));
+  localStorage.setItem("lisan_favs", JSON.stringify(state.favs));
+  localStorage.setItem("lisan_rate", String(state.rate));
+  updateStatsUI();
+}
+
+function addXP(pts) {
+  state.xp += pts;
+  saveState();
+}
+
+function updateStatsUI() {
+  document.getElementById("headerStats").textContent = "⚡ " + state.xp + " XP";
+  document.getElementById("statXp").textContent = state.xp;
+  document.getElementById("statLearned").textContent = state.learned.length;
+  document.getElementById("statFavs").textContent = state.favs.length;
+  document.getElementById("imgKeyNotice").style.display = state.apiKey ? "none" : "block";
+}
+
+function notify(msg) {
+  if (window.AndroidBridge && window.AndroidBridge.toast) {
+    window.AndroidBridge.toast(msg);
+  } else {
+    alert(msg);
+  }
+}
+
+function speakText(text, langCode, customRate) {
+  if (!text) return;
+  const info = LANGS.find(l => l.code === langCode) || { tts: "en-US" };
+  const rate = customRate || state.rate || 0.95;
+  if (window.AndroidTTS && window.AndroidTTS.speak) {
+    window.AndroidTTS.speak(text, info.tts, rate);
+  } else if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = info.tts; u.rate = rate;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function startVoice(langCode, callbackName) {
+  const info = LANGS.find(l => l.code === langCode) || { tts: "en-US" };
+  if (window.AndroidBridge && window.AndroidBridge.startVoice) {
+    window.AndroidBridge.startVoice(info.tts, callbackName);
+  } else {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return notify("الميكروفون غير متاح في هذا المتصفح");
+    const rec = new SR();
+    rec.lang = info.tts;
+    rec.onresult = (e) => window[callbackName] && window[callbackName](e.results[0][0].transcript);
+    rec.start();
+  }
+}
+
+function copyStr(txt) {
+  if (!txt) return;
+  if (window.AndroidBridge && window.AndroidBridge.copyText) {
+    window.AndroidBridge.copyText(txt);
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt);
+  }
+}
+
+function shareStr(txt) {
+  if (!txt) return;
+  if (window.AndroidBridge && window.AndroidBridge.shareText) {
+    window.AndroidBridge.shareText(txt);
+  } else {
+    copyStr(txt);
+  }
+}
+
+// Init dropdowns
+const srcSel = document.getElementById("srcLang");
+const tgtSel = document.getElementById("tgtLang");
+LANGS.forEach(l => {
+  srcSel.add(new Option(l.name, l.code));
+  tgtSel.add(new Option(l.name, l.code));
+});
+srcSel.value = "ar";
+tgtSel.value = "en";
+
+// Tabs
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// Chips
+document.querySelectorAll("#toneChips .chip").forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll("#toneChips .chip").forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    state.tone = c.dataset.tone;
+  };
+});
+document.querySelectorAll("#imgModeChips .chip").forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll("#imgModeChips .chip").forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    state.imgMode = c.dataset.mode;
+  };
+});
+
+document.getElementById("swapBtn").onclick = () => {
+  const t = srcSel.value; srcSel.value = tgtSel.value; tgtSel.value = t;
+};
+
+async function callGeminiText(prompt) {
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(state.apiKey);
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || "Gemini API error");
+  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+}
+
+async function doTranslate(textOverride) {
+  const txt = (textOverride !== undefined ? textOverride : document.getElementById("srcText").value).trim();
+  if (!txt) return notify("اكتب أو تحدث بالنص أولاً");
+  const from = srcSel.value, to = tgtSel.value;
+  const wrap = document.getElementById("transResultWrap");
+  const outEl = document.getElementById("transOutput");
+  const metaEl = document.getElementById("transMeta");
+  wrap.style.display = "block";
+  outEl.textContent = "⏳ جاري الترجمة...";
+  metaEl.textContent = "";
+
+  try {
+    let translated = "";
+    let note = "";
+    if (state.apiKey) {
+      const targetName = (LANGS.find(l => l.code === to) || {}).name || to;
+      const toneMap = {
+        natural: "ترجمة طبيعية واضحة",
+        formal: "ترجمة رسمية احترافية",
+        friendly: "ترجمة ودودة يومية",
+        teacher: "ترجمة دقيقة ثم شرح مختصر جداً بالعربية لأهم كلمة أو قاعدة في الجملة"
+      };
+      const prompt = `ترجم النص التالي إلى ${targetName} بأسلوب (${toneMap[state.tone]}). أجب مباشرة بالنتيجة:\n\n${txt}`;
+      translated = await callGeminiText(prompt);
+      note = "✨ ترجمة مدعومة بالذكاء الاصطناعي";
+    } else {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(txt)}&langpair=${encodeURIComponent(from)}|${encodeURIComponent(to)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      translated = data?.responseData?.translatedText || "";
+      if (!translated) throw new Error("Empty response");
+      note = "ترجمة فورية مجانية · أضف مفتاح Gemini في الإعدادات لوضع القواعد والذكاء الفائق";
+    }
+    outEl.textContent = translated;
+    metaEl.textContent = note;
+    state.lastTrans = { src: txt, out: translated, tgtLang: to };
+    addXP(3);
+  } catch (e) {
+    outEl.textContent = "تعذر الاتصال بخدمة الترجمة. تأكد من الإنترنت وحاول مجدداً.";
+    metaEl.textContent = e.message || "";
+  }
+}
+
+document.getElementById("translateBtn").onclick = () => doTranslate();
+document.getElementById("voiceInputBtn").onclick = () => startVoice(srcSel.value, "onTranslateSpeech");
+window.onTranslateSpeech = (t) => {
+  document.getElementById("srcText").value = t;
+  doTranslate(t);
+};
+
+document.getElementById("convSrcBtn").onclick = () => {
+  state.lastConvMode = "src";
+  startVoice(srcSel.value, "onConvSpeech");
+};
+document.getElementById("convTgtBtn").onclick = () => {
+  state.lastConvMode = "tgt";
+  startVoice(tgtSel.value, "onConvSpeech");
+};
+window.onConvSpeech = async (t) => {
+  if (state.lastConvMode === "tgt") {
+    const tmp = srcSel.value; srcSel.value = tgtSel.value; tgtSel.value = tmp;
+  }
+  document.getElementById("srcText").value = t;
+  await doTranslate(t);
+  if (state.lastTrans.out) speakText(state.lastTrans.out, state.lastTrans.tgtLang);
+};
+
+document.getElementById("speakOutBtn").onclick = () => speakText(state.lastTrans.out, state.lastTrans.tgtLang);
+document.getElementById("speakSlowBtn").onclick = () => speakText(state.lastTrans.out, state.lastTrans.tgtLang, 0.62);
+document.getElementById("copyOutBtn").onclick = () => copyStr(state.lastTrans.out);
+document.getElementById("shareOutBtn").onclick = () => shareStr(state.lastTrans.out);
+document.getElementById("saveFavBtn").onclick = () => {
+  if (!state.lastTrans.out) return;
+  state.favs.unshift({ src: state.lastTrans.src, out: state.lastTrans.out, lang: state.lastTrans.tgtLang });
+  state.favs = state.favs.slice(0, 50);
+  addXP(5);
+  renderFavs();
+  notify("تم الحفظ في قاموسك!");
+};
+document.getElementById("sendToCoachBtn").onclick = () => {
+  if (!state.lastTrans.out) return;
+  document.getElementById("coachTarget").value = state.lastTrans.out;
+  document.querySelector('.nav-btn[data-tab="pronounce"]').click();
+};
+
+// Image Analysis
+const fileInput = document.getElementById("imageFileInput");
+document.getElementById("imgDropArea").onclick = () => fileInput.click();
+fileInput.onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  state.imgMime = file.type || "image/jpeg";
+  const reader = new FileReader();
+  reader.onload = () => {
+    const url = reader.result;
+    const prev = document.getElementById("imgPreview");
+    prev.src = url;
+    prev.style.display = "block";
+    state.imgBase64 = String(url).split(",")[1] || "";
+  };
+  reader.readAsDataURL(file);
+};
+
+document.getElementById("analyzeImgBtn").onclick = async () => {
+  if (!state.imgBase64) return notify("التقط أو اختر صورة أولاً");
+  if (!state.apiKey) {
+    document.querySelector('.nav-btn[data-tab="settings"]').click();
+    return notify("أضف مفتاح Gemini API المجاني أولاً لتفعيل تحليل الصور");
+  }
+  const wrap = document.getElementById("imgResultWrap");
+  const outEl = document.getElementById("imgOutput");
+  wrap.style.display = "block";
+  outEl.textContent = "⏳ جاري تحليل وترجمة الصورة...";
+
+  const targetName = (LANGS.find(l => l.code === tgtSel.value) || {}).name || "العربية";
+  const prompts = {
+    translate: `استخرج كل النصوص الموجودة في هذه الصورة بدقة ثم ترجمها كاملة إلى العربية (ومعنى إضافي بـ ${targetName} إن لزم). نظم الإجابة بوضوح.`,
+    analyze: `حلل هذه الصورة لتعليم اللغة: اذكر أهم 6 أشياء أو تفاصيل ظاهرة في الصورة بالعربية ومعها مقابلها بـ ${targetName}، ثم اكتب جملتين بسيطتين للتدريب على النطق.`,
+    explain: `اشرح محتوى هذه الصورة أو السؤال/المستند بأسلوب عربي بسيط وواضح مع أهم المصطلحات بـ ${targetName}.`
+  };
+
+  try {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(state.apiKey);
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompts[state.imgMode] },
+            { inline_data: { mime_type: state.imgMime, data: state.imgBase64 } }
+          ]
+        }]
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || "API Error");
+    const ans = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "لم يتم استخراج نص.";
+    outEl.textContent = ans;
+    addXP(8);
+  } catch (e) {
+    outEl.textContent = "حدث خطأ أثناء تحليل الصورة: " + (e.message || "");
+  }
+};
+document.getElementById("speakImgBtn").onclick = () => speakText(document.getElementById("imgOutput").textContent, "ar");
+document.getElementById("copyImgBtn").onclick = () => copyStr(document.getElementById("imgOutput").textContent);
+document.getElementById("shareImgBtn").onclick = () => shareStr(document.getElementById("imgOutput").textContent);
+
+// Pronunciation Coach
+function renderPhrases(cat = "all") {
+  const list = document.getElementById("phraseList");
+  list.innerHTML = "";
+  PHRASES.filter(p => cat === "all" || p.cat === cat).forEach(p => {
+    const d = document.createElement("div");
+    d.className = "phrase-item";
+    d.innerHTML = `<div class="phrase-target">${p.en}</div><div class="phrase-ar">${p.ar} — <span style="color:#38bdf8">${p.ph}</span></div>`;
+    d.onclick = () => {
+      document.getElementById("coachTarget").value = p.en;
+      speakText(p.en, "en");
+    };
+    list.appendChild(d);
+  });
+}
+document.querySelectorAll("#phraseCatChips .chip").forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll("#phraseCatChips .chip").forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    renderPhrases(c.dataset.cat);
+  };
+});
+renderPhrases();
+
+document.getElementById("coachListenBtn").onclick = () => speakText(document.getElementById("coachTarget").value, "en", state.rate);
+document.getElementById("coachSlowBtn").onclick = () => speakText(document.getElementById("coachTarget").value, "en", 0.58);
+document.getElementById("coachRecordBtn").onclick = () => startVoice("en", "onCoachSpeech");
+
+function normWords(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF\s']/g, "").split(/\s+/).filter(Boolean);
+}
+
+window.onCoachSpeech = (heard) => {
+  const target = document.getElementById("coachTarget").value.trim();
+  const tw = normWords(target);
+  const hw = normWords(heard);
+  let matched = 0;
+  const fb = document.getElementById("coachWordFeedback");
+  fb.innerHTML = "";
+  tw.forEach(w => {
+    const span = document.createElement("span");
+    span.textContent = w;
+    if (hw.includes(w)) {
+      span.className = "word-chip w-ok"; matched++;
+    } else if (hw.some(h => h.startsWith(w.slice(0, Math.max(2, w.length - 2))))) {
+      span.className = "word-chip w-warn"; matched += 0.5;
+    } else {
+      span.className = "word-chip w-miss";
+    }
+    fb.appendChild(span);
+  });
+  const score = tw.length ? Math.round((matched / tw.length) * 100) : 0;
+  document.getElementById("coachScore").textContent = score + "%";
+  document.getElementById("coachTip").textContent =
+    score >= 85 ? "ممتاز! نطقك واضح جداً 🎉" :
+    score >= 55 ? "أداء جيد! ركّز على الكلمات الحمراء وأعد ببطء." :
+    "استمع للجملة ببطء ثم حاول مرة أخرى 💪";
+  document.getElementById("coachHeard").textContent = "ما سمعه الميكروفون: " + heard;
+  document.getElementById("coachResultWrap").style.display = "block";
+  if (score >= 70) addXP(10);
+};
+
+// Flashcards
+function renderFC() {
+  const card = FLASHCARDS[state.fcIdx % FLASHCARDS.length];
+  if (!state.fcFlipped) {
+    document.getElementById("fcMain").textContent = card.en;
+    document.getElementById("fcSub").textContent = "اضغط لعرض المعنى والمثال";
+  } else {
+    document.getElementById("fcMain").textContent = card.ar;
+    document.getElementById("fcSub").textContent = card.ex;
+  }
+}
+document.getElementById("flashcard").onclick = () => { state.fcFlipped = !state.fcFlipped; renderFC(); };
+document.getElementById("fcSpeakBtn").onclick = () => speakText(FLASHCARDS[state.fcIdx % FLASHCARDS.length].en, "en");
+document.getElementById("fcNextBtn").onclick = () => { state.fcIdx++; state.fcFlipped = false; renderFC(); };
+document.getElementById("fcKnowBtn").onclick = () => {
+  const w = FLASHCARDS[state.fcIdx % FLASHCARDS.length].en;
+  if (!state.learned.includes(w)) {
+    state.learned.push(w);
+    addXP(10);
+  }
+  state.fcIdx++; state.fcFlipped = false; renderFC();
+  notify("رائع! تم تسجيل الكلمة كمتقنة");
+};
+renderFC();
+
+// Quiz
+let qIdx = 0;
+function renderQuiz() {
+  const correctCard = FLASHCARDS[qIdx % FLASHCARDS.length];
+  document.getElementById("quizQ").textContent = `ما معنى كلمة: "${correctCard.en}" ؟`;
+  const opts = [correctCard.ar];
+  while (opts.length < 3) {
+    const r = FLASHCARDS[Math.floor(Math.random() * FLASHCARDS.length)].ar;
+    if (!opts.includes(r)) opts.push(r);
+  }
+  opts.sort(() => Math.random() - 0.5);
+  const box = document.getElementById("quizOpts");
+  box.innerHTML = "";
+  document.getElementById("quizFeedback").textContent = "";
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt";
+    b.textContent = o;
+    b.onclick = () => {
+      if (o === correctCard.ar) {
+        b.classList.add("correct");
+        document.getElementById("quizFeedback").textContent = "إجابة صحيحة! +15 XP 🎉";
+        addXP(15);
+      } else {
+        b.classList.add("wrong");
+        document.getElementById("quizFeedback").textContent = "الصحيح هو: " + correctCard.ar;
+      }
+      setTimeout(() => { qIdx++; renderQuiz(); }, 1100);
+    };
+    box.appendChild(b);
+  });
+}
+renderQuiz();
+
+function renderFavs() {
+  const box = document.getElementById("favList");
+  if (!state.favs.length) {
+    box.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;">لا توجد ترجمات محفوظة بعد. اضغط ⭐ في المترجم للحفظ.</div>`;
+    return;
+  }
+  box.innerHTML = "";
+  state.favs.forEach(f => {
+    const d = document.createElement("div");
+    d.className = "phrase-item";
+    d.innerHTML = `<div class="phrase-target">${f.out}</div><div class="phrase-ar">${f.src}</div>`;
+    d.onclick = () => speakText(f.out, f.lang || "en");
+    box.appendChild(d);
+  });
+}
+renderFavs();
+
+// Settings
+document.getElementById("apiKeyInput").value = state.apiKey;
+document.getElementById("rateRange").value = state.rate;
+document.getElementById("rateLbl").textContent = state.rate + "x";
+
+document.getElementById("saveKeyBtn").onclick = () => {
+  state.apiKey = document.getElementById("apiKeyInput").value.trim();
+  localStorage.setItem("lisan_gemini_key", state.apiKey);
+  updateStatsUI();
+  notify(state.apiKey ? "تم حفظ مفتاح الذكاء الاصطناعي بنجاح!" : "تم المسح");
+};
+document.getElementById("clearKeyBtn").onclick = () => {
+  state.apiKey = "";
+  document.getElementById("apiKeyInput").value = "";
+  localStorage.removeItem("lisan_gemini_key");
+  updateStatsUI();
+  notify("تم مسح المفتاح");
+};
+document.getElementById("rateRange").oninput = (e) => {
+  state.rate = Number(e.target.value);
+  document.getElementById("rateLbl").textContent = state.rate + "x";
+  saveState();
+};
+document.getElementById("resetDataBtn").onclick = () => {
+  if (!confirm("هل تريد تصفير كل النقاط والمحفوظات؟")) return;
+  state.xp = 0; state.learned = []; state.favs = [];
+  saveState(); renderFavs();
+  notify("تم التصفير");
+};
+
+updateStatsUI();
+</script>
+</body>
+</html>
